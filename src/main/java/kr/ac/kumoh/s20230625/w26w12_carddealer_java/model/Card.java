@@ -5,6 +5,11 @@ public record Card(
         String suit
 ) {
     public String getImageName() {
-        return rank + "_of_" + suit + ".png";
+        return switch (rank) {
+            case "jack", "queen", "king" ->
+                    rank + "_of_" + suit + "2.png";
+            default ->
+                    rank + "_of_" + suit + ".png";
+        };
     }
 }
