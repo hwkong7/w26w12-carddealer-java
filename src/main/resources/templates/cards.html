@@ -1,21 +1,48 @@
 <!DOCTYPE html>
-<html
-        lang="ko"
-        xmlns:th="http://www.thymeleaf.org">
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>카드 딜러</title>
-</head>
-<body>
-<h3>카드</h3>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<div style="display: flex;">
-    <div th:each="card : ${cards}">
-        <img
-                th:src="@{/images/{imageName}(imageName=${card})}"
-                alt="카드 이미지"
-                width="200px">
+    <title>카드 딜러</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-emerald-950 text-white flex flex-col items-center justify-center px-4 py-8">
+
+<div class="w-full max-w-5xl text-center">
+
+    <header class="mb-10">
+        <h1 class="text-4xl font-bold mb-2">
+            🃏 카드 딜러
+        </h1>
+
+        <p class="text-emerald-200">
+            무작위로 뽑힌 5장의 카드입니다
+        </p>
+    </header>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-5 mb-10">
+
+        <div th:each="card : ${cards}"
+             class="bg-white rounded-xl overflow-hidden shadow-xl transition hover:-translate-y-2">
+
+            <img
+                    th:src="@{/images/{imageName}(imageName=${card})}"
+                    alt="카드 이미지"
+                    class="w-full h-auto">
+        </div>
+
     </div>
+
+    <a th:href="@{/cards/random}"
+       class="inline-block px-8 py-4 font-bold text-emerald-950 bg-amber-400 rounded-full hover:bg-amber-300">
+        다시 뽑기
+    </a>
+
 </div>
 
 </body>
