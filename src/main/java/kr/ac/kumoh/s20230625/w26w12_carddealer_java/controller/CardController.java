@@ -25,7 +25,9 @@ public class CardController {
 
         model.addAttribute(
                 "cards",
-                cards.get(0).getImageName()
+                cards.stream()
+                        .map(Card::getImageName)
+                        .toList()
         );
 
         return "cards";
