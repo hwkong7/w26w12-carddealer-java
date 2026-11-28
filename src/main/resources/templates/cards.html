@@ -1,49 +1,226 @@
 <!DOCTYPE html>
-<html lang="ko"
-      xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>카드 딜러</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/card-dealer.css}">
 </head>
 
-<body class="min-h-screen bg-emerald-950 text-white flex flex-col items-center justify-center px-4 py-8">
+<body class="min-h-screen text-white flex flex-col items-center px-4 sm:px-8">
 
-<div class="w-full max-w-5xl text-center">
+<header class="w-full max-w-6xl flex items-center justify-between py-5 border-b border-white/10">
 
-    <header class="mb-10">
-        <h1 class="text-4xl font-bold mb-2">
-            🃏 카드 딜러
-        </h1>
-
-        <p class="text-emerald-200">
-            무작위로 뽑힌 5장의 카드입니다
-        </p>
-    </header>
-
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-5 mb-10">
-
-        <div th:each="card : ${cards}"
-             class="bg-white rounded-xl overflow-hidden shadow-xl transition hover:-translate-y-2">
-
-            <img
-                    th:src="@{/images/{imageName}(imageName=${card})}"
-                    alt="카드 이미지"
-                    class="w-full h-auto">
-        </div>
-
+    <div class="flex items-center gap-2 text-[#d9c49b]">
+        <span class="text-2xl">♠</span>
+        <span class="text-xs sm:text-sm font-semibold tracking-widest">
+            CARD DEALER
+        </span>
     </div>
 
-    <a th:href="@{/cards/random}"
-       class="inline-block px-8 py-4 font-bold text-emerald-950 bg-amber-400 rounded-full hover:bg-amber-300">
-        다시 뽑기
-    </a>
+    <!-- 효과음 설정 -->
+    <button id="sound-btn"
+            type="button"
+            onclick="toggleSound()"
+            aria-label="효과음 설정"
+            aria-pressed="true"
+            class="control-button flex items-center gap-2 border border-white/15
+                   rounded-full px-3 py-2 text-[#d9c49b] hover:bg-white/5">
 
-</div>
+        <svg id="sound-on-icon" width="18" height="18"
+             viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="M15 9a4 4 0 0 1 0 6"/>
+            <path d="M18 6a8 8 0 0 1 0 12"/>
+        </svg>
+
+        <svg id="sound-off-icon" width="18" height="18"
+             viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"
+             class="hidden">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="m16 9 5 6"/>
+            <path d="m21 9-5 6"/>
+        </svg>
+
+        <span id="sound-text" class="hidden sm:inline text-xs">
+            효과음 ON
+        </span>
+    </button>
+
+</header>
+
+<main class="w-full max-w-5xl flex-1 flex flex-col justify-center py-8 sm:py-12">
+
+    <!-- 제목 -->
+    <section class="text-center">
+        <div class="flex justify-center gap-5 text-[#d9c49b] text-xl mb-4">
+            <span>♠</span>
+            <span>♥</span>
+            <span>♣</span>
+            <span>♦</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold
+                   text-[#f6efdf] tracking-tight mb-3">
+            카드 딜러
+        </h1>
+
+        <p class="text-sm text-emerald-100/50">
+            카드 덱을 눌러 새로운 카드를 받아보세요.
+        </p>
+    </section>
+
+    <!-- 카드 덱 -->
+    <section class="flex flex-col items-center mt-8 mb-10 sm:mb-12">
+
+        <button id="deck"
+                type="button"
+                onclick="shuffleCards()"
+                aria-label="카드 덱에서 카드 받기"
+                class="deck">
+
+            <span class="deck-layer card-back"></span>
+            <span class="deck-layer card-back"></span>
+            <span class="deck-layer card-back"></span>
+
+            <span class="deck-layer card-back" id="deck-top-card">
+                <span class="card-symbol">♠</span>
+            </span>
+        </button>
+
+        <span id="deck-count"
+              class="text-[#d9c49b] text-xs tracking-widest mt-5">
+            DECK · 52
+        </span>
+
+        <span id="deck-hint" class="text-emerald-100/40 text-xs mt-2">
+            클릭하여 카드 받기
+        </span>
+    </section>
+
+    <!-- 사용자 카드 영역 -->
+    <section class="hand-table rounded-3xl p-5 sm:p-8 shadow-2xl">
+
+        <div class="flex justify-between items-center text-xs tracking-widest mb-6">
+            <span class="text-emerald-100/60">YOUR HAND</span>
+
+            <span id="card-count"
+                  class="text-[#d9c49b]"
+                  aria-live="polite">
+                0 / 5 공개
+            </span>
+        </div>
+
+        <div id="card-table" class="card-table">
+
+            <div th:each="card, stat : ${cards}" class="card-item">
+
+                <div class="card-slot">
+                    <span class="slot-symbol">♠</span>
+
+                    <button type="button"
+                            onclick="flipCard(this)"
+                            th:attr="aria-label=|${stat.count}번 카드 뒤집기|"
+                            aria-pressed="false"
+                            class="playing-card"
+                            disabled>
+
+                        <span class="card-inner">
+
+                            <!-- 카드 뒷면 -->
+                            <span class="card-face card-back flex items-center justify-center">
+                                <span class="card-symbol">♠</span>
+                            </span>
+
+                            <!-- 카드 앞면 -->
+                            <span class="card-face card-front">
+                                <img th:src="@{/images/{imageName}(imageName=${card})}"
+                                     alt="카드 이미지"
+                                     draggable="false"
+                                     class="w-full h-full object-contain select-none">
+                            </span>
+
+                        </span>
+                    </button>
+                </div>
+
+                <p th:text="|0${stat.count}|"
+                   class="text-center text-xs text-emerald-100/40 mt-3">
+                    01
+                </p>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 조작 버튼 -->
+    <section class="text-center mt-8">
+
+        <div class="flex flex-wrap justify-center gap-3">
+
+            <button id="flip-all-btn"
+                    type="button"
+                    onclick="flipAll()"
+                    disabled
+                    class="control-button inline-flex items-center justify-center
+                           gap-2 px-6 py-3.5 rounded-xl border border-[#d9c49b]/60
+                           text-[#d9c49b] font-medium hover:bg-white/5">
+
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+
+                <span id="flip-all-text">모두 뒤집기</span>
+            </button>
+
+            <button id="shuffle-btn"
+                    type="button"
+                    onclick="shuffleCards()"
+                    class="control-button inline-flex items-center justify-center
+                           gap-2 px-8 py-3.5 rounded-xl bg-[#d9c49b]
+                           text-[#193d30] font-bold shadow-lg hover:bg-[#ebd8b2]">
+
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7h3c4 0 6 10 10 10h5"/>
+                    <path d="m17 13 4 4-4 4"/>
+                    <path d="M3 17h3c4 0 6-10 10-10h5"/>
+                    <path d="m17 3 4 4-4 4"/>
+                </svg>
+
+                <span id="shuffle-text">카드 받기</span>
+            </button>
+
+        </div>
+
+        <p id="status-text"
+           aria-live="polite"
+           class="text-sm text-emerald-100/50 mt-5 min-h-[24px]">
+            카드 덱을 눌러 게임을 시작하세요.
+        </p>
+
+    </section>
+
+</main>
+
+<footer class="w-full max-w-6xl text-center border-t border-white/10 py-5">
+    <p class="text-[10px] sm:text-xs tracking-widest text-emerald-100/30">
+        CARD DEALER · SPRING BOOT & THYMELEAF
+    </p>
+</footer>
+
+<script th:src="@{/js/card-dealer.js}"></script>
 
 </body>
 </html>

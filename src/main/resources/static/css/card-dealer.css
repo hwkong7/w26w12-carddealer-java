@@ -1,0 +1,273 @@
+/* 기본 디자인 */
+body {
+    background-color: #102b24;
+    background-image:
+            radial-gradient(
+                    ellipse at 50% 30%,
+                    #1c3c30,
+                    transparent 70%
+            );
+}
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+    cursor: default;
+}
+button:focus-visible {
+    outline: 2px solid #d9c49b;
+    outline-offset: 5px;
+}
+
+/* 카드 뒷면 */
+.card-back {
+    box-sizing: border-box;
+    background-color: #254638;
+    border: 5px solid #f6efdf;
+    border-radius: 9px;
+    background-image:
+            repeating-linear-gradient(
+                    45deg,
+                    transparent 0 6px,
+                    #d9c49b25 6px 7px
+            ),
+            repeating-linear-gradient(
+                    -45deg,
+                    transparent 0 6px,
+                    #d9c49b25 6px 7px
+            );
+    box-shadow: 0 5px 12px #00000030;
+}
+.card-back::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid #d9c49b99;
+    border-radius: 3px;
+    pointer-events: none;
+}
+.card-symbol {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48%;
+    aspect-ratio: 1;
+    border: 1px solid #d9c49b;
+    border-radius: 50%;
+    background: #254638;
+    color: #d9c49b;
+    font-size: clamp(20px, 3vw, 34px);
+    line-height: 1;
+}
+
+/* 카드 덱 */
+.deck {
+    position: relative;
+    width: 88px;
+    aspect-ratio: 5 / 7;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.deck:not(:disabled):hover {
+    transform: translateY(-4px);
+}
+.deck:not(:disabled):active {
+    transform: scale(0.96);
+}
+.deck-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.deck-layer:nth-child(1) {
+    transform: translate(-7px, 5px) rotate(-7deg);
+}
+.deck-layer:nth-child(2) {
+    transform: translate(6px, 4px) rotate(6deg);
+}
+.deck-layer:nth-child(3) {
+    transform: translate(-2px, 2px) rotate(-3deg);
+}
+.deck-layer:last-child {
+    transform: none;
+}
+
+/* 셔플 전용 카드 */
+.shuffle-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transform-origin: center;
+    will-change: transform;
+}
+.shuffle-card .card-symbol {
+    font-size: 26px;
+}
+
+/* 사용자 카드 테이블 */
+.hand-table {
+    background: radial-gradient(
+            ellipse at center,
+            #305641,
+            #244737
+    );
+    border: 1px solid #54705a;
+}
+.card-table {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+.card-item {
+    width: calc((100% - 80px) / 5);
+    max-width: 155px;
+    min-width: 0;
+}
+
+/* 빈 카드 슬롯 */
+.card-slot {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 7;
+    border-radius: 10px;
+    background: #ffffff03;
+}
+.card-slot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed #a0b9ac66;
+    border-radius: 10px;
+    pointer-events: none;
+}
+.slot-symbol {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a0b9ac40;
+    font-size: 28px;
+}
+
+/* 실제 카드 뒤집기 */
+.playing-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    perspective: 1200px;
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+}
+.playing-card.ready {
+    opacity: 1;
+    pointer-events: auto;
+}
+.card-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition:
+            transform 0.6s
+            cubic-bezier(0.4, 0, 0.2, 1),
+            scale 0.15s ease;
+}
+.playing-card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+.playing-card:not(:disabled):active .card-inner {
+    scale: 0.96;
+}
+.card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 9px;
+    overflow: hidden;
+}
+.card-front {
+    transform: rotateY(180deg);
+    background: white;
+    box-shadow: 0 6px 15px #00000030;
+}
+
+/* 카드 이동 전용 요소 */
+.flying-card {
+    position: fixed;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 0;
+
+    z-index: 9999;
+    pointer-events: none;
+
+    transform-origin: center center;
+    will-change: transform;
+}
+/* 버튼 */
+.control-button {
+    transition:
+            transform 0.15s,
+            background-color 0.2s,
+            opacity 0.2s;
+}
+.control-button:not(:disabled):active {
+    transform: scale(0.96);
+}
+.control-button:disabled {
+    opacity: 0.35;
+}
+
+/* 반응형 */
+@media (max-width: 767px) {
+    .card-table {
+        gap: 16px;
+    }
+    .card-item {
+        width: calc((100% - 32px) / 3);
+    }
+}
+@media (max-width: 639px) {
+    .deck {
+        width: 65px;
+    }
+    .card-back {
+        border-width: 4px;
+    }
+    .card-table {
+        gap: 12px;
+    }
+    .card-item {
+        width: calc((100% - 12px) / 2);
+    }
+    .shuffle-card .card-symbol {
+        font-size: 20px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-inner,
+    .deck,
+    .control-button {
+        transition-duration: 0.01ms !important;
+    }
+}
